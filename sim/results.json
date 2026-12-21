@@ -1,0 +1,153 @@
+{
+  "efficiency": [
+    {
+      "vin": 22.0,
+      "iout": 1.0,
+      "eff_spice": 91.05548123781386,
+      "eff_model_25c": 89.70002334095206,
+      "vout": 4.988882,
+      "ripple_mv": 7.388468,
+      "gls_bounce": 0.6751328
+    },
+    {
+      "vin": 22.0,
+      "iout": 2.5,
+      "eff_spice": 94.11585861603446,
+      "eff_model_25c": 93.68800050525724,
+      "vout": 4.988815,
+      "ripple_mv": 7.393366,
+      "gls_bounce": 0.7979913
+    },
+    {
+      "vin": 22.0,
+      "iout": 5.0,
+      "eff_spice": 94.37457271528041,
+      "eff_model_25c": 94.39477189465774,
+      "vout": 4.988921,
+      "ripple_mv": 7.343558,
+      "gls_bounce": 0.8734214
+    },
+    {
+      "vin": 28.0,
+      "iout": 1.0,
+      "eff_spice": 88.40243893342482,
+      "eff_model_25c": 86.8426379043156,
+      "vout": 4.988807,
+      "ripple_mv": 7.696898,
+      "gls_bounce": 0.7365726
+    },
+    {
+      "vin": 28.0,
+      "iout": 2.5,
+      "eff_spice": 92.59034396553648,
+      "eff_model_25c": 92.14563056311587,
+      "vout": 4.988871,
+      "ripple_mv": 7.837797,
+      "gls_bounce": 0.8587263
+    },
+    {
+      "vin": 28.0,
+      "iout": 5.0,
+      "eff_spice": 93.37851927136737,
+      "eff_model_25c": 93.38212175139137,
+      "vout": 4.988927,
+      "ripple_mv": 8.049066,
+      "gls_bounce": 0.934529
+    },
+    {
+      "vin": 34.0,
+      "iout": 1.0,
+      "eff_spice": 85.73848652763975,
+      "eff_model_25c": 84.00091047646468,
+      "vout": 4.988799,
+      "ripple_mv": 8.097141,
+      "gls_bounce": 0.7853088
+    },
+    {
+      "vin": 34.0,
+      "iout": 2.5,
+      "eff_spice": 90.90885848858137,
+      "eff_model_25c": 90.57508975112506,
+      "vout": 4.989058,
+      "ripple_mv": 8.24631,
+      "gls_bounce": 0.9114892
+    },
+    {
+      "vin": 34.0,
+      "iout": 5.0,
+      "eff_spice": 92.23723630240043,
+      "eff_model_25c": 92.34388114068615,
+      "vout": 4.988876,
+      "ripple_mv": 8.405436,
+      "gls_bounce": 0.9757334
+    }
+  ],
+  "load_step": {
+    "vout_before": 4.988772,
+    "vout_min": 4.916563,
+    "vout_max_release": 5.055045,
+    "undershoot_pct": 1.4441799999999994,
+    "overshoot_pct": 1.3291599999999981,
+    "startup_peak": 5.065721
+  },
+  "pair_spice": [
+    {
+      "pair": "A: 18537 HS / 18563 LS",
+      "vin": 28.0,
+      "eff": 93.38634096154402,
+      "gls_bounce": 0.9399963,
+      "ihs_peak": 72.3867
+    },
+    {
+      "pair": "A: 18537 HS / 18563 LS",
+      "vin": 34.0,
+      "eff": 92.2655063171482,
+      "gls_bounce": 0.9751591,
+      "ihs_peak": 73.71601
+    },
+    {
+      "pair": "B: 18563 on both sides",
+      "vin": 28.0,
+      "eff": 93.56283063885263,
+      "gls_bounce": 1.022861,
+      "ihs_peak": 115.2875
+    },
+    {
+      "pair": "B: 18563 on both sides",
+      "vin": 34.0,
+      "eff": 92.32061738620503,
+      "gls_bounce": 1.069405,
+      "ihs_peak": 117.3074
+    }
+  ],
+  "ringing_study": [
+    {
+      "config": "no RBST, no snubber",
+      "sw_peak": 80.36587,
+      "overshoot_pct": 136.37020588235296,
+      "eff": 87.74660558194758,
+      "p_snubber": 0.0001375406
+    },
+    {
+      "config": "RBST 2.2 ohm",
+      "sw_peak": 72.97309,
+      "overshoot_pct": 114.62673529411767,
+      "eff": 88.09003795821941,
+      "p_snubber": 0.0001373506
+    },
+    {
+      "config": "RBST 4.7 ohm",
+      "sw_peak": 63.22194,
+      "overshoot_pct": 85.94688235294117,
+      "eff": 88.4394033015759,
+      "p_snubber": 0.0001371705
+    },
+    {
+      "config": "RBST 2.2 ohm + 2 ohm / 470 pF snubber",
+      "sw_peak": 59.20276,
+      "overshoot_pct": 74.12576470588235,
+      "eff": 87.78188746403829,
+      "p_snubber": 0.1172378
+    }
+  ]
+}
