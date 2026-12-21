@@ -1,0 +1,31 @@
+Ref,Value,Description,Manufacturer part,Footprint,Nets,Design note
+U1,LM5145,"Synchronous buck controller, 6-75 V",TI LM5145RGYR,VQFN-20 3.5x4.5,see pin table,External-FET controller so the FET loss analysis is real
+Q1,CSD18537NQ5A,"60 V N-FET, high side",TI CSD18537NQ5A,SON 5x6,D=VIN G=HO S=SW,Low Qgd control FET; 60 V clears 75 % VDS derating at 34 V
+Q2,CSD18563Q5A,"60 V N-FET, low side",TI CSD18563Q5A,SON 5x6,D=SW G=LO S=PGND,Low RDS(on) sync FET
+L1,6.8uH,"Power inductor, 7.3 A Isat(10 %)",Coilcraft XGL1060-682ME,10x10 mm,SW - VOUT,About 30 % ripple at 400 kHz; saturation margin checked at current limit
+C1-C4,2.2uF 100V X7R,"Input ceramic, 1210",TDK C3225X7R2A225K230AB,1210,VIN - PGND,Hot-loop decoupling; 34 % voltage stress
+C5,47uF 63V,"Input bulk, hybrid polymer",Panasonic EEH-ZA1J470P,8x10.5 mm can,VIN - PGND,Damps the input filter; 54 % stress (a 50 V part would fail the 60 % rule)
+C6-C9,22uF 16V X7R,"Output ceramic, 1210",Murata GCM32ER71C226KE19L,1210,VOUT - PGND,Carries most of the ripple current
+C10,100uF 16V,"Output bulk, OS-CON polymer",Panasonic 16SVPK100M,5x5.9 mm can,VOUT - PGND,Load-step energy; its ESR zero adds phase boost
+C11,2.2uF 16V X7R,VCC bypass,generic 0603/0805 X7R,0805,VCC - PGND,Datasheet: 1 to 5 uF
+C12,0.1uF 25V X7R,Bootstrap,generic 0603 X7R,0603,BST - SW,"Datasheet: 0.1 uF or larger, tight to BST and SW"
+R1,2.2Ohm,Bootstrap series resistor,generic 0603 1 %,0603,BST pin - C12,Slows HS turn-on only; ringing knob (0 Ohm to 4.7 Ohm on the bench)
+C13,47nF,Soft-start,generic 0603 X7R,0603,SS/TRK - AGND,t_ss = 3.76 ms
+R2,24.9kOhm,"Frequency set, 1 %",generic 0603 1 %,0603,RT - AGND,fsw = 402 kHz
+R3,200kOhm,"UVLO top, 1 %",generic 0603 1 %,0603,VIN - EN/UVLO,on 20.1 V
+R4,12.7kOhm,"UVLO bottom, 1 %",generic 0603 1 %,0603,EN/UVLO - AGND,off 18.1 V
+R5,221Ohm,"Valley current limit, 1 %",generic 0603 1 %,0603,ILIM - SW,about 7.0 A output limit at 25 C
+R6,10kOhm,"FB top, 0.1 %",generic 0603 0.1 %,0603,VOUT - FB,Also R1 of the type III network
+R7,1.91kOhm,"FB bottom, 0.1 %",generic 0603 0.1 %,0603,FB - AGND,VOUT = 4.988 V
+R8,3.74kOhm,"Comp R2, 1 %",generic 0603 1 %,0603,COMP - n2,fz1 = 2.36 kHz
+C14,18nF,"Comp C1, C0G",generic 0603 C0G,0603,n2 - FB,
+C15,220pF,"Comp C2, C0G",generic 0603 C0G,0603,COMP - FB,fp1 = 196 kHz
+R9,249Ohm,"Comp R3, 1 %",generic 0603 1 %,0603,VOUT - n3,fp2 = 194 kHz
+C16,3.3nF,"Comp C3, C0G",generic 0603 C0G,0603,n3 - FB,fz2 = 4.71 kHz
+R10,10kOhm,PGOOD pull-up,generic 0603,0603,PGOOD - VOUT,
+R11,10kOhm,SYNCIN pull-up: forced PWM,generic 0603,0603,SYNCIN - VCC,Fixed frequency at all loads (predictable EMI)
+C18,0.1uF 100V X7R,VIN pin bypass,generic 0603 100 V,0603,VIN pin - PGND,Local bypass at the controller
+R12,2Ohm DNP,Snubber R (do not populate on first build),generic 0805,0805,SW - n12,Fit only if T6 shows VDS overshoot above 25 %
+C17,470pF 100V DNP,Snubber C (do not populate on first build),generic 0603 C0G 100 V,0603,n12 - PGND,Costs about 0.12 W at 34 V when fitted
+"J1, J2",-,Input and output terminals,screw terminal 5.08 mm,-,"VIN/PGND, VOUT/PGND",
+TP1-TP6,-,"Test points: VIN, SW, VOUT, COMP, PGND, FB injection",Keystone 5000 series,-,,TP for loop injection: 10 Ohm in series with R6 on the VOUT side
