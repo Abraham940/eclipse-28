@@ -1,0 +1,23 @@
+* ECLIPSE-28 MOSFET models (ngspice VDMOS, 25 C typical)
+*
+* Fitted to the TI datasheets by sim/fit_models.py:
+*   Kp = 2 * k  where Id = k (Vgs - Vth)^2 is fitted to the datasheet gfs
+*   Rd sets RDS(on) at the actual gate drive (HS 7.0 V, LS 7.5 V)
+*   Cgs, Cgdmax, a fitted so a constant-current gate-charge test gives the
+*   datasheet Qgd and Qg(10 V)
+*   Cjo, Vj, m fitted to the datasheet Qoss at 30 V
+*   Is from VSD at the datasheet diode test current, tt = Qrr / IF
+*
+*                      datasheet       this model
+*   CSD18537NQ5A  Qgd   2.3 nC          2.31 nC
+*                 Qg10  14 nC           14.6 nC
+*                 RDS   12.25 mOhm @7V  12.2 mOhm
+*   CSD18563Q5A   Qgd   2.9 nC          2.91 nC
+*                 Qg10  15 nC           14.7 nC
+*                 RDS   7.02 mOhm @7.5V 7.02 mOhm
+
+.model CSD18537NQ5A VDMOS(Vto=3.0 Kp=160 Rd=10.6m Rg=5.5 Cgs=870p Cgdmax=470p Cgdmin=4p a=0.5
++ Cjo=11.5n Vj=0.4 m=0.9 Is=4.3e-13 n=1 Rb=2m tt=4.5n)
+
+.model CSD18563Q5A VDMOS(Vto=2.0 Kp=100 Rd=5.2m Rg=1.5 Cgs=600p Cgdmax=700p Cgdmin=4p a=0.5
++ Cjo=16.6n Vj=0.4 m=0.9 Is=6.4e-13 n=1 Rb=2m tt=3.5n)

@@ -1,0 +1,105 @@
+* ECLIPSE-28: 28 V satellite bus to 5 V / 5 A synchronous buck, 400 kHz
+*
+* Power stage: CSD18537NQ5A (HS) + CSD18563Q5A (LS) VDMOS models fitted to
+* the TI datasheets, Coilcraft XGL1060-682 (6.8 uH, 11 mOhm), bias-derated
+* ceramic + polymer capacitor banks with their ESR.
+*
+* Controller: behavioral model of the LM5145 control path
+*   soft-started 0.8 V reference
+*   error amplifier: 94 dB DC gain, 6.5 MHz gain-bandwidth
+*   type III compensation (component values from eclipse28/compensation.py)
+*   PWM comparator against a VIN/15 line-feedforward ramp (0.3 V valley)
+*   14 ns dead time on both edges
+*   gate drivers: 1.5 ohm pull-up, 0.9 ohm pull-down
+* Bootstrap is idealized as a floating 7.0 V source on SW.
+*
+* Default run: soft start into 2.5 A, then a 2.5 A -> 5 A -> 2.5 A load step.
+* sim/run_sim.py overrides the .param line for each analysis.
+
+.param VIN=28 FSW=400k TSS=0.4m RLOAD=2 ISTEP=2.5 TSTEP=1.0m TSTEPW=0.4m RBST=2.2 RSNUB=1Meg CSNUB=1p LPAR=1p
+
+.include models.lib
+.model SWUP SW(Ron=1.5 Roff=100Meg Vt=0.5 Vh=0.1)
+.model SWDN SW(Ron=0.9 Roff=100Meg Vt=0.5 Vh=0.1)
+
+* ---------------------------------------------------------------- input bus
+Vbus bus 0 {VIN}
+Rbus bus bus_l 10m
+Lbus bus_l vin_s 100n
+Vsense_in vin_s vin 0
+* 4x 2.2 uF 100 V X7R (70 % left at 34 V bias) + 47 uF 63 V hybrid polymer
+Ccer_in vin cin1 6.16u
+Rcer_in cin1 0 1.25m
+Cbulk_in vin cin2 47u
+Rbulk_in cin2 0 40m
+
+* ---------------------------------------------------------------- power stage
+* Power-loop parasitic inductance, split between HS drain and LS source.
+* Default is negligible (ideal layout) for the control and efficiency runs.
+* The ringing study sets LPAR=0.5n (1 nH loop). Without the damping a real
+* board has (capacitor ESR, skin effect, package loss) the ringing amplitude
+* it predicts is not trustworthy, only the relative effect of RBST and the
+* snubber is. The real overshoot is measured on the bench (test T6).
+Lpar_d vin hs_d {LPAR}
+Lpar_s ls_s 0 {LPAR}
+Mhs hs_d ghs sw CSD18537NQ5A
+Mls sw gls ls_s CSD18563Q5A
+L1 sw lx 6.8u
+Rdcr lx vout 11m
+* switch-node RC snubber (populated per the trade study; RSNUB=1Meg removes it)
+Rsnub sw snb {RSNUB}
+Csnub snb 0 {CSNUB}
+* 4x 22 uF 16 V X7R (65 % left at 5 V bias) + 100 uF 16 V OS-CON
+Ccer_out vout co1 57.2u
+Rcer_out co1 0 0.75m
+Cpoly vout co2 100u
+Rpoly co2 0 27m
+
+* ---------------------------------------------------------------- load
+Rload vout 0 {RLOAD}
+Istep vout 0 PWL(0 0 {TSTEP} 0 {TSTEP+1u} {ISTEP} {TSTEP+TSTEPW} {ISTEP} {TSTEP+TSTEPW+1u} 0)
+
+* ---------------------------------------------------------------- feedback + type III
+Rtop vout fb 10k
+Rbot fb 0 1.91k
+R3 vout n3 249
+C3 n3 fb 3.3n
+R2 comp n2 3.74k
+C1 n2 fb 18n
+C2 comp fb 220p
+
+* ---------------------------------------------------------------- error amplifier
+Bref ref 0 V=min(0.8, 0.8*time/{TSS})
+* gm stage into Ro || C:  A0 = gm*Ro = 94 dB,  gm / (2 pi C) = 6.5 MHz
+Gea 0 ea ref fb 1m
+Rea ea 0 50.1Meg
+Cea ea 0 24.5p
+Bcomp comp 0 V=max(0.05, min(3.5, V(ea)))
+
+* ---------------------------------------------------------------- modulator
+Bramp ramp 0 V=0.3 + V(vin)/15*(time*{FSW} - floor(time*{FSW}))
+Bpwm pwm 0 V=0.5*(1 + tanh(3000*(V(comp) - V(ramp))))
+* 14 ns delayed copy through an ideal matched line
+Tdly pwm 0 pwm_d 0 Z0=50 TD=14n
+Rterm pwm_d 0 50
+Bhs hs_on 0 V=V(pwm)*V(pwm_d)
+Bls ls_on 0 V=(1 - V(pwm))*(1 - V(pwm_d))
+Bhs_n hs_off 0 V=1 - V(hs_on)
+Bls_n ls_off 0 V=1 - V(ls_on)
+
+* ---------------------------------------------------------------- gate drivers
+* RBST in series with the bootstrap cap slows only the HS turn-on (the
+* pull-down path does not go through it), which limits the switch-node dV/dt
+* and the ringing it excites. See docs/DESIGN.md section 7.
+Vbst bst_s sw 7.0
+Rbst bst_s bst {RBST}
+Shs_up bst ghs hs_on 0 SWUP
+Shs_dn ghs sw hs_off 0 SWDN
+Vcc vcc 0 7.5
+Sls_up vcc gls ls_on 0 SWUP
+Sls_dn gls 0 ls_off 0 SWDN
+
+.options reltol=1e-3 abstol=1e-6 vntol=1e-5 method=gear
+.tran 2n 1.6m 0 5n
+
+.end
