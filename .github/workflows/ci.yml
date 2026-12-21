@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  design-checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test,hardware]"
+      - name: Loss model, derating, control loop
+        run: pytest -v -k "not spice"
+
+  spice:
+    # Fits the MOSFET models against the datasheets and checks the switching
+    # simulation against the hand loss model.
+    needs: design-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install ngspice
+        run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: pip install -e ".[test]"
+      - name: SPICE model check
+        run: python sim/fit_models.py
+      - name: SPICE vs loss model
+        run: python sim/run_sim.py --quick
