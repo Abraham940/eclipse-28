@@ -1,0 +1,22 @@
+name: diag
+on:
+  push:
+    branches: ["ci/diagnose-spice"]
+jobs:
+  diag:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: pip install -e .
+      - run: |
+          echo "::error title=env::$(grep PRETTY /etc/os-release) $(ngspice --version | sed -n 2p)"
+          python sim/_diag.py
+          q=$(python sim/run_sim.py --quick 2>&1); echo "::error title=quick rc=$?::$(echo "$q" | tail -n 8 | sed -z 's/\n/%0A/g')"
+          exit 1
