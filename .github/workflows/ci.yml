@@ -38,8 +38,8 @@ jobs:
           set +e
           out=$(python sim/fit_models.py 2>&1); rc=$?
           echo "$out"
-          echo "::error title=fit_models rc=$rc::$(echo "$out" | tail -n 14 | sed -z 's/%/%25/g; s/\n/%0A/g')"
-          ngspice --version | head -2
+          echo "::error title=fit_models rc=$rc::$(echo "$out" | tail -n 45 | sed -z 's/%/%25/g; s/\n/%0A/g')"
+          echo "::error title=version::$(ngspice --version | sed -n 2p)"
           exit $rc
       - name: SPICE vs loss model
         run: python sim/run_sim.py --quick

@@ -63,6 +63,9 @@ meas tran tq when v(g)=10 rise=1
 .end
 """)
     m = {k: float(v) for k, v in re.findall(r"^(t1|t2|tq)\s+=\s+([-+0-9.eE]+)", log, re.M)}
+    missing = [k for k in ("t1", "t2", "tq") if k not in m]
+    if missing:
+        raise RuntimeError(f"{model}: ngspice did not report {', '.join(missing)}. Its output ended:\n{log[-1800:]}")
     return (m["t2"] - m["t1"]) * 1e-3, (m["tq"] - 1e-6) * 1e-3
 
 
