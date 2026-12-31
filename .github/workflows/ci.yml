@@ -24,7 +24,12 @@ jobs:
     # Fits the MOSFET models against the datasheets and checks the switching
     # simulation against the hand loss model.
     needs: design-checks
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # ngspice 42 and 45.2
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
