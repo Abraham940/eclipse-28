@@ -12,6 +12,7 @@ Runs the same two tests a datasheet uses:
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -99,8 +100,12 @@ def main() -> int:
     for r in check():
         for key, ds in (("qgd", "qgd_ds"), ("qg10", "qg10_ds"), ("rds", "rds_ds")):
             err = r[key] / r[ds] - 1
-            ok &= abs(err) < 0.06
-            print(f"{r['model']:14s} {key:5s} model {r[key]:.3e}  datasheet {r[ds]:.3e}  ({err * 100:+.1f} %)")
+            passed = abs(err) < 0.06
+            ok &= passed
+            line = f"{r['model']:14s} {key:5s} model {r[key]:.3e}  datasheet {r[ds]:.3e}  ({err * 100:+.1f} %)"
+            print(line)
+            if not passed and os.environ.get("GITHUB_ACTIONS"):
+                print(f"::error title=Model out of 6 % tolerance::{line}")
     return 0 if ok else 1
 
 
