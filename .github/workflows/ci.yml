@@ -34,6 +34,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ngspice
       - run: pip install -e ".[test]"
       - name: SPICE model check
-        run: python sim/fit_models.py
+        run: |
+          set +e
+          out=$(python sim/fit_models.py 2>&1); rc=$?
+          echo "$out"
+          echo "::error title=fit_models rc=$rc::$(echo "$out" | tail -n 14 | sed -z 's/%/%25/g; s/\n/%0A/g')"
+          ngspice --version | head -2
+          exit $rc
       - name: SPICE vs loss model
         run: python sim/run_sim.py --quick
